@@ -13,7 +13,7 @@ project ("json")
 add_subdirectory(src/lib)
 
 add_executable (json json.cpp json.h)
-target_compile_features(tests PRIVATE cxx_std_20)
+target_compile_features(json_tests PRIVATE cxx_std_23)
 target_compile_options(json PRIVATE $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:CLANG>>: -Wall -Wextra -Werror> $<$<CXX_COMPILER_ID:MSVC>: /WX /W4>)
 target_link_libraries(json PUBLIC libtdgjson)
 

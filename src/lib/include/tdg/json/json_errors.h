@@ -1,9 +1,8 @@
 #pragma once
 
-#include <stdexcept>
+#include <sstream>
 #include <source_location>
 
-#include "tdg/util/basic_macros.h"
 
 
 namespace tdg::eh

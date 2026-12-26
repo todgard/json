@@ -1,11 +1,7 @@
 #pragma once
 
-#include <algorithm>
 #include <array>
-#include <functional>
-#include <iostream>
 #include <map>
-#include <memory>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -30,6 +26,9 @@ namespace tdg::json
         struct is_object_constructible<S, V> : public std::integral_constant<bool, (S > 0) && (S % 2u == 1u)>
         {
         };
+
+        template <std::size_t S, typename K, typename... Ts >
+        constexpr bool is_object_constructible_v = is_object_constructible<S, K, Ts...>::value;
     }
 
     class value final
@@ -56,9 +55,9 @@ namespace tdg::json
         value& operator=(value&& v) = default;
 
         template <typename U, typename... Ts>
-        value(U&& first, Ts&&... rest) requires requires(Ts...) { requires sizeof...(Ts) > 0u; }
+        value(U&& first, Ts&&... rest) requires (sizeof...(Ts) > 0u)
         {
-            if constexpr (detail::is_object_constructible<0u, U, Ts...>::value)
+            if constexpr (detail::is_object_constructible_v<0u, U, Ts...>)
             {
                 m_value = make_object(std::forward<U>(first), std::forward<Ts>(rest)...);
             }
@@ -204,9 +203,9 @@ namespace tdg::json
 
         // Getter function, basically wrapper around std::get()
         template <typename T>
-        T get() const
             requires std::is_same_v<uint64_t, T> || std::is_same_v<int64_t, T> || std::is_same_v<double, T> ||
                      std::is_same_v<bool, T> || std::is_same_v<std::nullptr_t, T>
+        T get() const
         {
             using enum constant;
 
@@ -227,15 +226,15 @@ namespace tdg::json
         }
 
         template <typename T>
-        T& get()
             requires std::is_same_v<object, T> || std::is_same_v<array, T> || std::is_same_v<std::string, T>
+        T& get()
         {
             return std::get<T>(m_value);
         }
 
         template <typename T>
-        const T& get() const
             requires std::is_same_v<object, T> || std::is_same_v<array, T> || std::is_same_v<std::string, T>
+        const T& get() const
         {
             return std::get<T>(m_value);
         }
@@ -287,7 +286,7 @@ namespace tdg::json
     private:
 
         template <typename K, typename V, typename... Ts>
-        static constexpr object make_object(K&& key, V&& val, Ts&&... ts) 
+        static object make_object(K&& key, V&& val, Ts&&... ts)
             requires requires(K, Ts...) {
                 requires std::is_constructible_v<std::string, std::decay_t<K> >;
                 requires sizeof...(Ts) % 2 == 0;
@@ -317,7 +316,7 @@ namespace tdg::json
 
         static std::string_view get_type_string(const value& v)
         {
-            static std::array<std::string_view, std::variant_size_v<internal_value_type>> type_names =
+            static constexpr std::array type_names =
             {
                 "object",
                 "array",
@@ -327,6 +326,8 @@ namespace tdg::json
                 "double",
                 "boolean"
             };
+
+            static_assert(type_names.size() == std::variant_size_v<internal_value_type>);
 
             return v.is_null() ? "null" : type_names[v.m_value.index()];
         }

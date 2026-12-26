@@ -12,7 +12,7 @@ project ("libtdgjson")
 
 add_library(libtdgjson INTERFACE)
 target_include_directories(libtdgjson INTERFACE include/)
-target_compile_features(libtdgjson INTERFACE cxx_std_20)
+target_compile_features(libtdgjson INTERFACE cxx_std_23)
 
 Include(FetchContent)
 
@@ -31,23 +31,23 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(Catch2)
 FetchContent_MakeAvailable(cmake-modules)
 
-add_executable(tests)
-target_sources(tests PRIVATE
+add_executable(json_tests)
+target_sources(json_tests PRIVATE
     tests/test.cpp
     tests/parser_tests.h
     tests/value_tests.h
     tests/negative_parser_tests.h)
-target_include_directories(tests PRIVATE ./)
-target_link_libraries(tests PUBLIC libtdgjson)
-target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
-target_compile_features(tests PRIVATE cxx_std_20)
-target_compile_options(tests PRIVATE $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:CLANG>>: -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion> $<$<CXX_COMPILER_ID:MSVC>: /WX /W4>)
+target_include_directories(json_tests PRIVATE ./)
+target_link_libraries(json_tests PUBLIC libtdgjson)
+target_link_libraries(json_tests PRIVATE Catch2::Catch2WithMain)
+target_compile_features(json_tests PRIVATE cxx_std_23)
+target_compile_options(json_tests PRIVATE $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:CLANG>>: -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion> $<$<CXX_COMPILER_ID:MSVC>: /WX /W4>)
 
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 
 include(CTest)
 include(Catch)
-catch_discover_tests(tests)
+catch_discover_tests(json_tests)
 
 if (CMAKE_COMPILER_IS_GNUCXX)
     list(APPEND CMAKE_MODULE_PATH ${cmake-modules_SOURCE_DIR})
@@ -61,15 +61,15 @@ if (CMAKE_COMPILER_IS_GNUCXX)
 
     setup_target_for_coverage_gcovr_xml(
             NAME tests_coverage_xml
-            EXECUTABLE tests
-            DEPENDENCIES tests
+            EXECUTABLE json_tests
+            DEPENDENCIES json_tests
             EXCLUDE "out/*" "tests/*"
     )
     # Works
     setup_target_for_coverage_gcovr_html(
             NAME tests_coverage_html
-            EXECUTABLE tests
-            DEPENDENCIES tests
+            EXECUTABLE json_tests
+            DEPENDENCIES json_tests
             EXCLUDE "out/*" "tests/*"
     )
 endif()

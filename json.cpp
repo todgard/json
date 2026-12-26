@@ -2,12 +2,10 @@
 //
 
 #include <fstream>
+#include <iostream>
 
 #include "tdg/json/parser.h"
 #include "tdg/json/pretty_printer.h"
-#include "tdg/json/value.h"
-
-#include "json.h"
 
 using namespace std;
 
@@ -51,7 +49,7 @@ int main()
     p.print(v5);
     std::cout << std::endl;
     */
-    
+
 #ifdef __GNUG__
     std::ifstream f("/home/psz/catalog.json");
     //std::ifstream f("/home/psz/.vs/json/test_quoted.json");
@@ -63,7 +61,7 @@ int main()
     tdg::json::parser json_parser;
 
     auto parsed = json_parser.parse(f);
-    
+
     tdg::json::pretty_printer<std::scientific, 16, 4>(std::cout).print(parsed);
 
     return 0;

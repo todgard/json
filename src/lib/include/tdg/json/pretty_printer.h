@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iomanip>
 #include <ostream>
 #include <string>
 
@@ -99,12 +98,5 @@ namespace tdg::json
         std::size_t m_level = 0u;
         std::string m_filler_string = std::string(INITIAL_FILLER_STRING_SIZE, ' ');
     };
-
-    template <
-        std::ios_base& float_format(std::ios_base&),
-        std::size_t precision,
-        std::size_t tab_width
-        >
-    constexpr std::size_t INITIAL_FILLER_STRING_SIZE;
 }
 

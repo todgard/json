@@ -54,13 +54,13 @@ namespace tdg::json
         {
             m_out << float_format << d;
         }
-        
+
         void visit(bool b) override
         {
             m_out << (b ? "true" : "false");
         }
 
-        void visit(nullptr_t) override
+        void visit(std::nullptr_t) override
         {
             m_out << "null";
         }

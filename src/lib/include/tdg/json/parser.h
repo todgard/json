@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <iomanip>
 #include <sstream>
 #include <stack>
@@ -96,7 +97,7 @@ namespace tdg::json
             /*
             * When finalizing non-empty array or array item, the expected stack layout is:        root_value -> ... -> array -> current_value
             * After finalize current_value should be contained in array and stack should be:    root_value -> ... -> array
-            * 
+            *
             * For object, the expected layout is:                                                root_value -> ... -> object -> key_value -> current_value
             * After finalize object should contain {key_value, current_value} pair and stack:    root_value -> ... -> object
             */
@@ -196,6 +197,7 @@ namespace tdg::json
         {
             char current_char{};
             std::string parsed_string;
+            parsed_string.reserve(64);
             auto is_escaped = false;
 
             while (istr.get(current_char))
@@ -206,6 +208,7 @@ namespace tdg::json
                 }
                 else if (current_char == '"' && !is_escaped)
                 {
+                    parsed_string.shrink_to_fit();
                     m_stack.emplace(std::move(parsed_string));
                     return;
                 }
@@ -223,6 +226,10 @@ namespace tdg::json
                     is_escaped = false;
                 }
 
+                if (parsed_string.size() == parsed_string.capacity())
+                {
+                    parsed_string.resize(parsed_string.size() * 2);
+                }
                 parsed_string.push_back(current_char);
             }
 
@@ -232,7 +239,7 @@ namespace tdg::json
         template <std::size_t CNUM>
         void extract_characters(std::istream& istr, char(&arr)[CNUM])
         {
-            if (!istr.get(arr, CNUM) || istr.gcount() < CNUM - 1)
+            if (!istr.get(arr, CNUM) || static_cast<std::size_t>(istr.gcount()) < CNUM - 1)
             {
                 throw json_exception(
                     MAKE_ERROR_MSG("Unexpected EOF or read failure while trying extract", CNUM - 1, " characters from stream"));
@@ -310,7 +317,7 @@ namespace tdg::json
                     || current_char == '.')
                 {
                     buffer.push_back(current_char);
-                    
+
                     if (current_char == '.' || current_char == 'e' || current_char == 'E')
                     {
                         is_float = true;
@@ -463,7 +470,7 @@ namespace tdg::json
         // member data
 
         std::stack<value>       m_stack;
-        bool                    m_is_empty_aggregate = false;
         parsing_func_t          m_continuation_func = &parser::parse_value_start;
+        bool                    m_is_empty_aggregate = false;
     };
 }

@@ -1,0 +1,14 @@
+CompileFlags:
+  Add: [-I, src/lib/include]
+  Remove: [-fprofile-abs-path]
+InlayHints:
+  BlockEnd: true
+  Designators: true
+  Enabled: true
+  ParameterNames: true
+  DeducedTypes: true
+  DefaultArguments: true
+  TypeNameLimit: 24
+Hover:
+  ShowAKA: true
+  MacroContentsLimit: 2048
